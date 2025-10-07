@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة حروف العطف - الأستاذ بن وارث شرف الدين</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .header p {
+            margin: 0;
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .game-area {
+            padding: 30px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .score-board {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .score-item {
+            background: #f8f9fa;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            border: 2px solid #e9ecef;
+        }
+
+        .correct { background: #d4edda; border-color: #c3e6cb; color: #155724; }
+        .incorrect { background: #f8d7da; border-color: #f5c6cb; color: #721c24; }
+
+        .letter-bank {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .letter-option {
+            background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: grab;
+            user-select: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+            border: 3px solid transparent;
+        }
+
+        .letter-option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .letter-option:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+
+        .sentence-card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            line-height: 1.8;
+            transition: all 0.3s ease;
+        }
+
+        .sentence-card.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            transform: scale(1.02);
+        }
+
+        .sentence-card.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .drop-zone {
+            display: inline-block;
+            min-width: 60px;
+            min-height: 40px;
+            border: 3px dashed #ccc;
+            border-radius: 10px;
+            margin: 0 5px;
+            padding: 5px 10px;
+            background: #fff;
+            transition: all 0.3s ease;
+            vertical-align: middle;
+        }
+
+        .drop-zone.drag-over {
+            border-color: #4CAF50;
+            background: #e8f5e8;
+            transform: scale(1.1);
+        }
+
+        .drop-zone.filled {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border-color: #4CAF50;
+            font-weight: bold;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .nav-button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .completion-message {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border-radius: 15px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .completion-message h2 {
+            margin: 0 0 15px 0;
+            font-size: 2rem;
+        }
+
+        .completion-message p {
+            margin: 0;
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2rem; }
+            .header p { font-size: 1rem; }
+            .game-area { padding: 20px; }
+            .sentence-card { font-size: 1.1rem; padding: 20px; }
+            .letter-option { padding: 12px 20px; font-size: 1.3rem; }
+            .controls { justify-content: center; }
+            .navigation { justify-content: center; }
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .header { padding: 20px; }
+            .header h1 { font-size: 1.8rem; }
+            .sentence-card { font-size: 1rem; padding: 15px; }
+            .letter-option { padding: 10px 15px; font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 لعبة حروف العطف</h1>
+            <p>تصميم الأستاذ بن وارث شرف الدين</p>
+        </div>
+
+        <div style="background: #e3f2fd; padding: 20px; margin: 20px; border-radius: 15px; border-left: 5px solid #2196F3;">
+            <h3 style="margin: 0 0 15px 0; color: #1976D2;">📚 كيفية اللعب:</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; font-size: 1rem; line-height: 1.6;">
+                <div>• اسحب الحرف المناسب من الأعلى</div>
+                <div>• ضعه في الفراغ داخل الجملة</div>
+                <div>• ستظهر رسالة توضح صحة إجابتك</div>
+                <div>• اقرأ التوضيح لتتعلم القاعدة</div>
+            </div>
+            <div style="margin-top: 15px; padding: 15px; background: #fff3e0; border-radius: 10px; border-left: 3px solid #ff9800;">
+                <strong>💡 أنواع الجمل:</strong><br>
+                <span style="color: #4CAF50;">• جمل الواو (و):</span> للجمع بين أمرين متساويين<br>
+                <span style="color: #FF5722;">• جمل الفاء (فـ):</span> للسببية والتعقيب المباشر<br>
+                <span style="color: #9C27B0;">• جمل ثم:</span> للترتيب مع التراخي الزمني<br>
+                <span style="color: #2196F3;">• جمل أو:</span> للتخيير والاختيار
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div class="controls">
+                <div class="score-board">
+                    <div class="score-item" style="background: linear-gradient(45deg, #FFD700, #FFA500); color: #8B4513; border-color: #DAA520;">🏆 النقاط: <span id="points">0</span></div>
+                    <div class="score-item correct">✅ صحيح: <span id="correct-count">0</span></div>
+                    <div class="score-item incorrect">❌ خطأ: <span id="incorrect-count">0</span></div>
+                    <div class="score-item">📊 المجموع: <span id="total-count">0</span>/200</div>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <div class="letter-bank">
+                <div class="letter-option" draggable="true" data-letter="و">و</div>
+                <div class="letter-option" draggable="true" data-letter="فـ">فـ</div>
+                <div class="letter-option" draggable="true" data-letter="ثم">ثم</div>
+                <div class="letter-option" draggable="true" data-letter="أو">أو</div>
+            </div>
+
+            <div class="sentence-card" id="current-sentence">
+                <span id="sentence-text"></span>
+            </div>
+
+            <div class="navigation">
+                <button class="nav-button" id="prev-btn" onclick="previousSentence()">⏮️ السابق</button>
+                <span id="sentence-counter">1 / 200</span>
+                <button class="nav-button" id="next-btn" onclick="nextSentence()">التالي ⏭️</button>
+            </div>
+
+            <div class="explanation-box" id="explanation-box" style="display: none; margin-top: 20px; padding: 20px; background: #f8f9fa; border-radius: 15px; border-left: 5px solid #4CAF50;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h3 style="margin: 0; color: #333;">💡 التوضيح:</h3>
+                    <button onclick="hideExplanation()" style="background: #dc3545; color: white; border: none; padding: 5px 15px; border-radius: 20px; cursor: pointer; font-size: 0.9rem;">إخفاء ✕</button>
+                </div>
+                <p id="explanation-text" style="margin: 0; font-size: 1.1rem; line-height: 1.6;"></p>
+            </div>
+
+            <div class="completion-message" id="completion-message">
+                <h2>🎉 مبروك! لقد أكملت اللعبة</h2>
+                <p>لقد أجبت على جميع الأسئلة بنجاح!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sentences = [
+            // جمل الواو (50 جملة)
+            { text: "ذَهَبَ أَحْمَدُ إِلَى الْمَدْرَسَةِ ___ عَادَ فِي الْمَسَاءِ", answer: "و" },
+            { text: "قَرَأْتُ الْكِتَابَ ___ فَهِمْتُ الدَّرْسَ", answer: "و" },
+            { text: "أَكَلْتُ التُّفَّاحَ ___ شَرِبْتُ الْعَصِيرَ", answer: "و" },
+            { text: "لَعِبَ الْأَطْفَالُ فِي الْحَدِيقَةِ ___ اسْتَمْتَعُوا كَثِيرًا", answer: "و" },
+            { text: "دَرَسْتُ الرِّيَاضِيَّاتِ ___ حَلَلْتُ الْمَسَائِلَ", answer: "و" },
+            { text: "سَافَرْتُ إِلَى الرِّيَاضِ ___ زُرْتُ الْأَقَارِبَ", answer: "و" },
+            { text: "طَبَخَتِ الْأُمُّ الطَّعَامَ ___ نَظَّفَتِ الْبَيْتَ", answer: "و" },
+            { text: "شَاهَدْتُ التِّلْفَازَ ___ اسْتَمَعْتُ إِلَى الْمُوسِيقَى", answer: "و" },
+            { text: "كَتَبْتُ الْوَاجِبَ ___ رَاجَعْتُ الدُّرُوسَ", answer: "و" },
+            { text: "اشْتَرَيْتُ الْخُضَارَ ___ الْفَوَاكِهَ مِنَ السُّوقِ", answer: "و" },
+            { text: "نَامَ الطِّفْلُ مُبَكِّرًا ___ اسْتَيْقَظَ نَشِيطًا", answer: "و" },
+            { text: "زَرَعْتُ الْوُرُودَ ___ سَقَيْتُهَا بِالْمَاءِ", answer: "و" },
+            { text: "قَادَتِ السَّيَّارَةَ بِحَذَرٍ ___ وَصَلَتْ بِسَلَامٍ", answer: "و" },
+            { text: "فَتَحْتُ النَّافِذَةَ ___ دَخَلَ الْهَوَاءُ النَّقِيُّ", answer: "و" },
+            { text: "رَسَمْتُ اللَّوْحَةَ ___ لَوَّنْتُهَا بِالْأَلْوَانِ الزَّاهِيَةِ", answer: "و" },
+            { text: "صَلَّيْتُ الْفَجْرَ ___ قَرَأْتُ الْقُرْآنَ", answer: "و" },
+            { text: "غَسَلْتُ الْمَلَابِسَ ___ نَشَرْتُهَا فِي الشَّمْسِ", answer: "و" },
+            { text: "حَضَرْتُ الْمُحَاضَرَةَ ___ دَوَّنْتُ الْمُلَاحَظَاتِ", answer: "و" },
+            { text: "أَعْدَدْتُ الْقَهْوَةَ ___ قَدَّمْتُهَا لِلضُّيُوفِ", answer: "و" },
+            { text: "مَارَسْتُ الرِّيَاضَةَ ___ شَعَرْتُ بِالنَّشَاطِ", answer: "و" },
+            { text: "قطفت الثمار ___ وضعتها في السلة", answer: "و" },
+            { text: "فتحت الكتاب ___ بدأت القراءة", answer: "و" },
+            { text: "أشعلت الشمعة ___ أضاءت الغرفة", answer: "و" },
+            { text: "ركبت الحافلة ___ جلست في المقعد", answer: "و" },
+            { text: "أغلقت الباب ___ أقفلته بالمفتاح", answer: "و" },
+            { text: "سمعت الأخبار ___ علمت بالأحداث", answer: "و" },
+            { text: "اشتعلت النار ___ دفأت المكان", answer: "و" },
+            { text: "هطل المطر ___ انتعشت الأرض", answer: "و" },
+            { text: "طار الطائر ___ غرد بصوت جميل", answer: "و" },
+            { text: "أضاء البرق ___ أنار السماء", answer: "و" },
+            { text: "جرى النهر ___ روى الأراضي", answer: "و" },
+            { text: "نضجت الثمار ___ أصبحت حلوة المذاق", answer: "و" },
+            { text: "تفتحت الأزهار ___ انتشرت رائحتها العطرة", answer: "و" },
+            { text: "سطعت الشمس ___ أشرقت على الأرض", answer: "و" },
+            { text: "هبت الرياح ___ حركت أوراق الشجر", answer: "و" },
+            { text: "غنت الطيور ___ ملأت الجو بالألحان", answer: "و" },
+            { text: "تساقط الثلج ___ كسا الأرض بالبياض", answer: "و" },
+            { text: "جف النهر ___ عطشت الأسماك", answer: "و" },
+            { text: "احترق الخشب ___ تحول إلى رماد", answer: "و" },
+            { text: "ذاب الجليد ___ تكونت البرك", answer: "و" },
+            { text: "نبت العشب ___ اخضرت المروج", answer: "و" },
+            { text: "سقطت الأوراق ___ تغطت الأرض", answer: "و" },
+            { text: "تجمدت المياه ___ تكون الجليد", answer: "و" },
+            { text: "انقطع التيار ___ أظلمت البيوت", answer: "و" },
+            { text: "اشتد البرد ___ ارتدى الناس المعاطف", answer: "و" },
+            { text: "ارتفعت الحرارة ___ تبخرت المياه", answer: "و" },
+            { text: "انخفض المستوى ___ ظهر القاع", answer: "و" },
+            { text: "تكاثرت الأسماك ___ امتلأ البحر", answer: "و" },
+            { text: "نمت النباتات ___ أثمرت الأشجار", answer: "و" },
+            { text: "تطورت التكنولوجيا ___ تقدمت البشرية", answer: "و" },
+
+            // جمل الفاء (50 جملة)
+            { text: "أمطرت السماء ___ نبتت الأزهار", answer: "فـ" },
+            { text: "درس بجد ___ نجح في الامتحان", answer: "فـ" },
+            { text: "أكل كثيراً ___ شعر بالشبع", answer: "فـ" },
+            { text: "جرى بسرعة ___ وصل أولاً", answer: "فـ" },
+            { text: "نام متأخراً ___ استيقظ متعباً", answer: "فـ" },
+            { text: "اجتهد في العمل ___ حصل على ترقية", answer: "فـ" },
+            { text: "أهمل واجباته ___ رسب في المادة", answer: "فـ" },
+            { text: "تدرب كثيراً ___ أصبح ماهراً", answer: "فـ" },
+            { text: "وقع من الدراجة ___ جرح ركبته", answer: "فـ" },
+            { text: "شرب الدواء ___ شفي من المرض", answer: "فـ" },
+            { text: "كسر الزجاج ___ جرح يده", answer: "فـ" },
+            { text: "أضاع المفتاح ___ لم يستطع الدخول", answer: "فـ" },
+            { text: "تأخر عن الموعد ___ فاته القطار", answer: "فـ" },
+            { text: "نسي المظلة ___ ابتل بالمطر", answer: "فـ" },
+            { text: "أطفأ المصباح ___ أظلمت الغرفة", answer: "فـ" },
+            { text: "فتح الصنبور ___ تدفقت المياه", answer: "فـ" },
+            { text: "ضغط على الزر ___ اشتعلت الآلة", answer: "فـ" },
+            { text: "رفع الصوت ___ سمعه الجميع", answer: "فـ" },
+            { text: "أغلق النافذة ___ توقف الضوضاء", answer: "فـ" },
+            { text: "زاد السعر ___ قل الطلب", answer: "فـ" },
+            { text: "انقطع الحبل ___ سقط الدلو", answer: "فـ" },
+            { text: "احترق الطعام ___ فسد طعمه", answer: "فـ" },
+            { text: "تلف الجهاز ___ توقف عن العمل", answer: "فـ" },
+            { text: "نفد الوقود ___ توقفت السيارة", answer: "فـ" },
+            { text: "انتهت البطارية ___ انطفأ الهاتف", answer: "فـ" },
+            { text: "تعطل المحرك ___ لم تتحرك السيارة", answer: "فـ" },
+            { text: "انقطع الإنترنت ___ توقف العمل", answer: "فـ" },
+            { text: "فاض النهر ___ غرقت الأراضي", answer: "فـ" },
+            { text: "اشتعلت النار ___ احترق البيت", answer: "فـ" },
+            { text: "هبت العاصفة ___ تكسرت الأشجار", answer: "فـ" },
+            { text: "ارتفعت الحرارة ___ ذاب الثلج", answer: "فـ" },
+            { text: "انخفضت الحرارة ___ تجمدت المياه", answer: "فـ" },
+            { text: "جف البئر ___ عطش الناس", answer: "فـ" },
+            { text: "تلوث الهواء ___ مرض الناس", answer: "فـ" },
+            { text: "انتشر الوباء ___ أغلقت المدارس", answer: "فـ" },
+            { text: "ازداد التلوث ___ نقصت الأسماك", answer: "فـ" },
+            { text: "قطعت الأشجار ___ تصحرت الأرض", answer: "فـ" },
+            { text: "نقص المطر ___ جفت الأنهار", answer: "فـ" },
+            { text: "زاد الاستهلاك ___ نقصت الموارد", answer: "فـ" },
+            { text: "تلوثت المياه ___ نفقت الأسماك", answer: "فـ" },
+            { text: "اختفت الغابات ___ هاجرت الحيوانات", answer: "فـ" },
+            { text: "ازداد عدد السكان ___ نقصت الأراضي", answer: "فـ" },
+            { text: "تطورت الصناعة ___ تلوثت البيئة", answer: "فـ" },
+            { text: "انتشرت السيارات ___ ازداد التلوث", answer: "فـ" },
+            { text: "كثرت المصانع ___ تلوث الهواء", answer: "فـ" },
+            { text: "قلت الأمطار ___ جفت الأراضي", answer: "فـ" },
+            { text: "ازدادت النفايات ___ تلوثت البحار", answer: "فـ" },
+            { text: "نقصت الغذاء ___ جاع الناس", answer: "فـ" },
+            { text: "ارتفعت الأسعار ___ قل الشراء", answer: "فـ" },
+            { text: "تحسن الاقتصاد ___ ازداد الرخاء", answer: "فـ" },
+
+            // جمل ثم (50 جملة)
+            { text: "استيقظ من النوم ___ اغتسل", answer: "ثم" },
+            { text: "ذهب إلى السوق ___ اشترى الحاجيات", answer: "ثم" },
+            { text: "قرأ الكتاب ___ فهم المعنى", answer: "ثم" },
+            { text: "زرع البذور ___ سقاها بالماء", answer: "ثم" },
+            { text: "أعد الطعام ___ طبخه في الفرن", answer: "ثم" },
+            { text: "فتح الكتاب ___ قرأ الصفحة الأولى", answer: "ثم" },
+            { text: "ركب السيارة ___ شغل المحرك", answer: "ثم" },
+            { text: "دخل المطعم ___ طلب الطعام", answer: "ثم" },
+            { text: "فتح الحاسوب ___ كتب الرسالة", answer: "ثم" },
+            { text: "لبس ملابسه ___ أخذ حقيبته", answer: "ثم" },
+            { text: "دق الجرس ___ فتح الباب", answer: "ثم" },
+            { text: "أشعل الفرن ___ وضع الخبز", answer: "ثم" },
+            { text: "غسل يديه ___ جفف بالمنشفة", answer: "ثم" },
+            { text: "فتح الخزانة ___ أخرج الملابس", answer: "ثم" },
+            { text: "دخل الحمام ___ اغتسل بالماء الدافئ", answer: "ثم" },
+            { text: "أخذ القلم ___ فتح الدفتر", answer: "ثم" },
+            { text: "شغل التلفاز ___ اختار القناة", answer: "ثم" },
+            { text: "فتح النافذة ___ دخل الهواء النقي", answer: "ثم" },
+            { text: "أخذ المفتاح ___ فتح الباب", answer: "ثم" },
+            { text: "حضر المكونات ___ خلطها جيداً", answer: "ثم" },
+            { text: "ارتدى الحذاء ___ ربط الحبال", answer: "ثم" },
+            { text: "أخذ الهاتف ___ طلب الرقم", answer: "ثم" },
+            { text: "فتح الثلاجة ___ أخرج الطعام", answer: "ثم" },
+            { text: "جلس على الكرسي ___ فتح الكتاب", answer: "ثم" },
+            { text: "أخذ الكوب ___ ملأه بالماء", answer: "ثم" },
+            { text: "دخل المكتبة ___ بحث عن الكتاب", answer: "ثم" },
+            { text: "ركب الحافلة ___ دفع الأجرة", answer: "ثم" },
+            { text: "فتح المحفظة ___ أخرج النقود", answer: "ثم" },
+            { text: "دخل المستشفى ___ انتظر دوره", answer: "ثم" },
+            { text: "أخذ الدواء ___ شرب الماء", answer: "ثم" },
+            { text: "فتح الباب ___ خرج من البيت", answer: "ثم" },
+            { text: "أشعل الشمعة ___ أضاءت الغرفة", answer: "ثم" },
+            { text: "زرع الشجرة ___ سقاها يومياً", answer: "ثم" },
+            { text: "بدأ المطر ___ تجمعت المياه", answer: "ثم" },
+            { text: "طلعت الشمس ___ أشرقت على الأرض", answer: "ثم" },
+            { text: "هبت الرياح ___ تحركت السحب", answer: "ثم" },
+            { text: "سقط المطر ___ نبت العشب", answer: "ثم" },
+            { text: "جاء الربيع ___ تفتحت الأزهار", answer: "ثم" },
+            { text: "حل الصيف ___ ارتفعت الحرارة", answer: "ثم" },
+            { text: "أتى الخريف ___ تساقطت الأوراق", answer: "ثم" },
+            { text: "جاء الشتاء ___ انخفضت الحرارة", answer: "ثم" },
+            { text: "بدأ النهار ___ استيقظ الناس", answer: "ثم" },
+            { text: "حل المساء ___ عاد الناس", answer: "ثم" },
+            { text: "جاء الليل ___ أضيئت الأنوار", answer: "ثم" },
+            { text: "طلع القمر ___ أنار السماء", answer: "ثم" },
+            { text: "لمعت النجوم ___ زينت السماء", answer: "ثم" },
+            { text: "هدأت الرياح ___ سكن البحر", answer: "ثم" },
+            { text: "انقشعت الغيوم ___ ظهرت الشمس", answer: "ثم" },
+            { text: "توقف المطر ___ جفت الأرض", answer: "ثم" },
+            { text: "هدأت العاصفة ___ سكنت الأمواج", answer: "ثم" },
+
+            // جمل أو (50 جملة)
+            { text: "اختر القلم الأزرق ___ الأحمر", answer: "أو" },
+            { text: "تناول التفاح ___ البرتقال", answer: "أو" },
+            { text: "اذهب بالسيارة ___ بالحافلة", answer: "أو" },
+            { text: "ادرس الرياضيات ___ العلوم", answer: "أو" },
+            { text: "اشرب الشاي ___ القهوة", answer: "أو" },
+            { text: "العب كرة القدم ___ كرة السلة", answer: "أو" },
+            { text: "اقرأ الكتاب ___ المجلة", answer: "أو" },
+            { text: "شاهد التلفاز ___ استمع للراديو", answer: "أو" },
+            { text: "اكتب بالقلم ___ بالحاسوب", answer: "أو" },
+            { text: "سافر بالطائرة ___ بالقطار", answer: "أو" },
+            { text: "تعلم الإنجليزية ___ الفرنسية", answer: "أو" },
+            { text: "اشتر الخضار ___ الفواكه", answer: "أو" },
+            { text: "ارتد القميص الأبيض ___ الأسود", answer: "أو" },
+            { text: "اجلس على الكرسي ___ على الأريكة", answer: "أو" },
+            { text: "تناول الغداء في البيت ___ في المطعم", answer: "أو" },
+            { text: "اذهب للسينما ___ للمسرح", answer: "أو" },
+            { text: "اشتر الكتاب ___ استعره من المكتبة", answer: "أو" },
+            { text: "تحدث بالعربية ___ بالإنجليزية", answer: "أو" },
+            { text: "امش في الحديقة ___ في الشارع", answer: "أو" },
+            { text: "اطبخ الأرز ___ المعكرونة", answer: "أو" },
+            { text: "ارسم بالألوان ___ بالقلم الرصاص", answer: "أو" },
+            { text: "اسبح في البحر ___ في المسبح", answer: "أو" },
+            { text: "اشرب الماء البارد ___ الدافئ", answer: "أو" },
+            { text: "نم مبكراً ___ متأخراً", answer: "أو" },
+            { text: "ادرس في الصباح ___ في المساء", answer: "أو" },
+            { text: "اعمل في المكتب ___ في البيت", answer: "أو" },
+            { text: "تسوق من السوق ___ من الإنترنت", answer: "أو" },
+            { text: "استخدم الهاتف ___ الحاسوب", answer: "أو" },
+            { text: "اطبخ اللحم ___ السمك", answer: "أو" },
+            { text: "ازرع الورود ___ الأشجار", answer: "أو" },
+            { text: "اقرأ الجريدة ___ الأخبار الإلكترونية", answer: "أو" },
+            { text: "تعلم الرسم ___ الموسيقى", answer: "أو" },
+            { text: "اذهب للطبيب ___ للصيدلية", answer: "أو" },
+            { text: "اشتر الدواء ___ الفيتامينات", answer: "أو" },
+            { text: "مارس الجري ___ المشي", answer: "أو" },
+            { text: "تناول الفطار ___ الغداء", answer: "أو" },
+            { text: "اشرب العصير ___ الحليب", answer: "أو" },
+            { text: "ارتد الحذاء الرياضي ___ الرسمي", answer: "أو" },
+            { text: "اذهب للشاطئ ___ للجبل", answer: "أو" },
+            { text: "تعلم السباحة ___ الغوص", answer: "أو" },
+            { text: "اقرأ الشعر ___ النثر", answer: "أو" },
+            { text: "اكتب الرسالة ___ البريد الإلكتروني", answer: "أو" },
+            { text: "استخدم القاموس ___ الترجمة الإلكترونية", answer: "أو" },
+            { text: "تابع الأخبار ___ البرامج الترفيهية", answer: "أو" },
+            { text: "اشتر الهدية ___ اصنعها بيدك", answer: "أو" },
+            { text: "تعلم الطبخ ___ الخياطة", answer: "أو" },
+            { text: "اذهب للمكتبة ___ للمتحف", answer: "أو" },
+            { text: "استمع للموسيقى الكلاسيكية ___ الشعبية", answer: "أو" },
+            { text: "تناول الطعام الصحي ___ السريع", answer: "أو" },
+            { text: "اختر الطريق القصير ___ الطويل", answer: "أو" }
+        ];
+
+        let currentIndex = 0;
+        let correctCount = 0;
+        let incorrectCount = 0;
+        let points = 0;
+        let userAnswers = new Array(sentences.length).fill(null);
+        
+        // خلط الجمل عشوائياً
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+        
+        // خلط الجمل عند بداية اللعبة
+        const shuffledSentences = shuffleArray(sentences);
+
+        // Drag and Drop functionality
+        let draggedElement = null;
+
+        function initializeGame() {
+            displaySentence();
+            updateCounters();
+            setupDragAndDrop();
+        }
+
+        function displaySentence() {
+            const sentence = shuffledSentences[currentIndex];
+            const sentenceText = sentence.text.replace('___', '<span class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)"></span>');
+            document.getElementById('sentence-text').innerHTML = sentenceText;
+            document.getElementById('sentence-counter').textContent = `${currentIndex + 1} / ${shuffledSentences.length}`;
+            
+            // Update sentence card appearance based on user's previous answer
+            const card = document.getElementById('current-sentence');
+            card.className = 'sentence-card';
+            if (userAnswers[currentIndex] !== null) {
+                if (userAnswers[currentIndex] === sentence.answer) {
+                    card.classList.add('correct');
+                } else {
+                    card.classList.add('incorrect');
+                }
+            }
+            
+            // Fill drop zone if user has already answered
+            const dropZone = document.querySelector('.drop-zone');
+            if (userAnswers[currentIndex] !== null) {
+                dropZone.textContent = userAnswers[currentIndex];
+                dropZone.classList.add('filled');
+            }
+            
+            updateProgress();
+            updateNavigationButtons();
+        }
+
+        function setupDragAndDrop() {
+            const letterOptions = document.querySelectorAll('.letter-option');
+            letterOptions.forEach(option => {
+                option.addEventListener('dragstart', dragStart);
+                option.addEventListener('touchstart', touchStart, { passive: false });
+                option.addEventListener('touchmove', touchMove, { passive: false });
+                option.addEventListener('touchend', touchEnd, { passive: false });
+            });
+        }
+
+        function dragStart(e) {
+            draggedElement = e.target;
+            e.dataTransfer.setData('text/plain', e.target.dataset.letter);
+        }
+
+        function allowDrop(e) {
+            e.preventDefault();
+            e.target.classList.add('drag-over');
+        }
+
+        function drop(e) {
+            e.preventDefault();
+            e.target.classList.remove('drag-over');
+            
+            const droppedLetter = e.dataTransfer.getData('text/plain');
+            const dropZone = e.target;
+            
+            if (dropZone.classList.contains('drop-zone')) {
+                dropZone.textContent = droppedLetter;
+                dropZone.classList.add('filled');
+                checkAnswer(droppedLetter);
+            }
+        }
+
+        // Touch support for mobile devices
+        let touchStartX, touchStartY;
+        let touchElement = null;
+
+        function touchStart(e) {
+            touchElement = e.target;
+            const touch = e.touches[0];
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+            e.target.style.opacity = '0.7';
+        }
+
+        function touchMove(e) {
+            e.preventDefault();
+            if (!touchElement) return;
+            
+            const touch = e.touches[0];
+            touchElement.style.position = 'fixed';
+            touchElement.style.left = touch.clientX - 50 + 'px';
+            touchElement.style.top = touch.clientY - 25 + 'px';
+            touchElement.style.zIndex = '1000';
+        }
+
+        function touchEnd(e) {
+            if (!touchElement) return;
+            
+            const touch = e.changedTouches[0];
+            const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+            
+            // Reset element position
+            touchElement.style.position = '';
+            touchElement.style.left = '';
+            touchElement.style.top = '';
+            touchElement.style.zIndex = '';
+            touchElement.style.opacity = '';
+            
+            if (elementBelow && elementBelow.classList.contains('drop-zone')) {
+                const droppedLetter = touchElement.dataset.letter;
+                elementBelow.textContent = droppedLetter;
+                elementBelow.classList.add('filled');
+                checkAnswer(droppedLetter);
+            }
+            
+            touchElement = null;
+        }
+
+        function checkAnswer(selectedLetter) {
+            const correctAnswer = shuffledSentences[currentIndex].answer;
+            const card = document.getElementById('current-sentence');
+            const explanationBox = document.getElementById('explanation-box');
+            const explanationText = document.getElementById('explanation-text');
+            
+            // تحقق من وجود إجابة سابقة لتجنب تكرار النقاط
+            const hadPreviousAnswer = userAnswers[currentIndex] !== null;
+            const previousAnswer = userAnswers[currentIndex];
+            
+            // Store user's answer
+            userAnswers[currentIndex] = selectedLetter;
+            
+            // Remove previous classes
+            card.classList.remove('correct', 'incorrect');
+            
+            // Show explanation
+            explanationBox.style.display = 'block';
+            
+            // حساب النقاط
+            if (hadPreviousAnswer) {
+                // إذا كانت هناك إجابة سابقة، نلغي نقاطها أولاً
+                if (previousAnswer === correctAnswer) {
+                    points -= 10; // إلغاء النقاط الإيجابية السابقة
+                } else {
+                    points += 5; // إلغاء النقاط السلبية السابقة
+                }
+            }
+            
+            if (selectedLetter === correctAnswer) {
+                points += 10; // +10 نقاط للإجابة الصحيحة
+                card.classList.add('correct');
+                explanationBox.style.borderLeftColor = '#28a745';
+                explanationBox.style.background = '#d4edda';
+                
+                // Explanation for correct answers
+                let explanation = '';
+                if (correctAnswer === 'و') {
+                    explanation = '🎉 ممتاز! +10 نقاط! الواو تُستخدم للعطف والجمع بين شيئين أو أكثر دون ترتيب زمني محدد. في هذه الجملة، الحدثان متساويان في الأهمية ولا يوجد ترتيب زمني بينهما. مثال آخر: "قرأت الكتاب وشاهدت التلفاز".';
+                } else if (correctAnswer === 'فـ') {
+                    explanation = '🎉 ممتاز! +10 نقاط! الفاء تُستخدم للعطف مع التعقيب والسببية، أي أن الحدث الثاني نتيجة مباشرة للحدث الأول أو يحدث بعده فوراً. في هذه الجملة، الحدث الثاني حصل بسبب الأول. مثال آخر: "مرض فذهب للطبيب".';
+                } else if (correctAnswer === 'ثم') {
+                    explanation = '🎉 ممتاز! +10 نقاط! ثم تُستخدم للعطف مع الترتيب والتراخي الزمني، أي أن الحدث الثاني يحدث بعد الأول بفترة زمنية واضحة. في هذه الجملة، هناك تسلسل زمني مع فترات بين الأحداث. مثال آخر: "استيقظ ثم اغتسل ثم تناول الإفطار".';
+                } else if (correctAnswer === 'أو') {
+                    explanation = '🎉 ممتاز! +10 نقاط! أو تُستخدم للتخيير والاختيار بين شيئين أو أكثر، أي اختر واحداً منهما وليس كلاهما. في هذه الجملة، عليك أن تختار خياراً واحداً فقط. مثال آخر: "اشرب الشاي أو القهوة".';
+                }
+                explanationText.textContent = explanation;
+            } else {
+                points -= 5; // -5 نقاط للإجابة الخاطئة
+                card.classList.add('incorrect');
+                explanationBox.style.borderLeftColor = '#dc3545';
+                explanationBox.style.background = '#f8d7da';
+                
+                // Explanation for incorrect answers
+                let explanation = '';
+                if (correctAnswer === 'و') {
+                    explanation = `💔 -5 نقاط! الإجابة الصحيحة هي "و". الواو تُستخدم هنا للجمع بين حدثين متساويين دون ترتيب زمني محدد أو علاقة سببية. اختيارك "${selectedLetter}" غير مناسب لأن الجملة تتحدث عن حدثين مستقلين يحدثان معاً. تذكر: الواو = الجمع والمشاركة.`;
+                } else if (correctAnswer === 'فـ') {
+                    explanation = `💔 -5 نقاط! الإجابة الصحيحة هي "فـ". الفاء تُستخدم هنا لأن الحدث الثاني نتيجة مباشرة أو تعقيب فوري للحدث الأول. اختيارك "${selectedLetter}" لا يناسب العلاقة السببية في الجملة. تذكر: الفاء = السبب والنتيجة المباشرة.`;
+                } else if (correctAnswer === 'ثم') {
+                    explanation = `💔 -5 نقاط! الإجابة الصحيحة هي "ثم". تُستخدم ثم هنا لأن الأحداث مرتبة زمنياً مع وجود فترة واضحة بين كل حدث والآخر. اختيارك "${selectedLetter}" لا يناسب التسلسل الزمني المتراخي. تذكر: ثم = الترتيب مع التراخي.`;
+                } else if (correctAnswer === 'أو') {
+                    explanation = `💔 -5 نقاط! الإجابة الصحيحة هي "أو". تُستخدم أو هنا للتخيير والاختيار بين خيارين، حيث تختار واحداً وليس كلاهما. اختيارك "${selectedLetter}" لا يناسب معنى الاختيار في الجملة. تذكر: أو = التخيير والاختيار.`;
+                }
+                explanationText.textContent = explanation;
+            }
+            
+            updateCounters();
+        }
+
+        function updateCounters() {
+            correctCount = userAnswers.filter((answer, index) => 
+                answer !== null && answer === shuffledSentences[index].answer
+            ).length;
+            
+            incorrectCount = userAnswers.filter((answer, index) => 
+                answer !== null && answer !== shuffledSentences[index].answer
+            ).length;
+            
+            const totalAnswered = userAnswers.filter(answer => answer !== null).length;
+            
+            // تأكد من أن النقاط لا تقل عن الصفر
+            if (points < 0) points = 0;
+            
+            document.getElementById('points').textContent = points;
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('incorrect-count').textContent = incorrectCount;
+            document.getElementById('total-count').textContent = totalAnswered;
+        }
+
+        function updateProgress() {
+            const totalAnswered = userAnswers.filter(answer => answer !== null).length;
+            const progress = (totalAnswered / shuffledSentences.length) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+
+        function updateNavigationButtons() {
+            document.getElementById('prev-btn').disabled = currentIndex === 0;
+            document.getElementById('next-btn').disabled = currentIndex === shuffledSentences.length - 1;
+        }
+
+        function nextSentence() {
+            if (currentIndex < shuffledSentences.length - 1) {
+                // الانتقال للجملة التالية بشكل عشوائي
+                const remainingSentences = [];
+                for (let i = currentIndex + 1; i < shuffledSentences.length; i++) {
+                    remainingSentences.push(i);
+                }
+                
+                if (remainingSentences.length > 0) {
+                    const randomIndex = Math.floor(Math.random() * remainingSentences.length);
+                    const nextIndex = remainingSentences[randomIndex];
+                    
+                    // تبديل الجملة الحالية مع الجملة المختارة عشوائياً
+                    [shuffledSentences[currentIndex + 1], shuffledSentences[nextIndex]] = 
+                    [shuffledSentences[nextIndex], shuffledSentences[currentIndex + 1]];
+                    
+                    // تبديل الإجابات أيضاً
+                    [userAnswers[currentIndex + 1], userAnswers[nextIndex]] = 
+                    [userAnswers[nextIndex], userAnswers[currentIndex + 1]];
+                }
+                
+                currentIndex++;
+                displaySentence();
+            }
+        }
+
+        function previousSentence() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                displaySentence();
+            }
+        }
+
+        function showCompletionMessage() {
+            if (userAnswers.every(answer => answer !== null)) {
+                document.getElementById('completion-message').style.display = 'block';
+            }
+        }
+
+        function hideExplanation() {
+            document.getElementById('explanation-box').style.display = 'none';
+        }
+
+        // Prevent drag over on letter options
+        document.addEventListener('dragover', function(e) {
+            if (!e.target.classList.contains('drop-zone')) {
+                const dragOverElements = document.querySelectorAll('.drag-over');
+                dragOverElements.forEach(el => el.classList.remove('drag-over'));
+            }
+        });
+
+        // Initialize the game when page loads
+        window.addEventListener('load', initializeGame);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98b01f8193872822',t:'MTc1OTg2ODY3Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
